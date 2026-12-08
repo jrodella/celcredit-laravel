@@ -4,6 +4,7 @@ namespace Celcredit\Auth;
 
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
+use Celcredit\Common\Mtls;
 use Celcredit\Events\CelcreditAuthenticatedEvent;
 
 /**
@@ -144,12 +145,7 @@ class Auth
             'client_id' => $this->clientId,
         ];
 
-        $request = Http::asForm();
-        $options = [];
-
-        if ($options) {
-            $request = $request->withOptions($options);
-        }
+        $request = Mtls::apply(Http::asForm());
 
         $response = $request->post($this->loginUrl, $body)->throw()->json();
 

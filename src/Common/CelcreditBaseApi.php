@@ -95,7 +95,7 @@ class CelcreditBaseApi
     public function get(string $endpoint, array|string|null $query = null, $responseJson = true, array|null $options = null)
     {
         $token = $this->tokenResolver($endpoint);
-        $request = Http::withToken($token)
+        $request = $this->request($token)
             ->asJson()
             ->acceptJson();
 
@@ -123,7 +123,7 @@ class CelcreditBaseApi
     public function post(string $endpoint, array $body = [], bool $returnErrors = false): array
     {
         $token = $this->tokenResolver($endpoint);
-        $request = Http::withToken($token)->acceptJson();
+        $request = $this->request($token)->acceptJson();
 
         $hasAttachments = false;
         $isGuzzleMultipart = !empty($body) && isset($body[0]['name']);
@@ -248,7 +248,7 @@ class CelcreditBaseApi
         string $contentType = 'application/json'
     ): mixed {
         $token = $this->tokenResolver($endpoint);
-        $request = Http::withToken($token)
+        $request = $this->request($token)
             ->acceptJson();
 
         $url = $this->getFinalUrl($endpoint);
@@ -283,7 +283,7 @@ class CelcreditBaseApi
     ): mixed {
         $body_format = $asJson ? 'json' : 'form_params';
         $token = $this->tokenResolver($endpoint);
-        $request = Http::withToken($token)
+        $request = $this->request($token)
             ->asJson()
             ->acceptJson()
             ->bodyFormat($body_format);
@@ -299,7 +299,7 @@ class CelcreditBaseApi
     public function delete(string $endpoint, ?array $body = null): mixed
     {
         $token = $this->tokenResolver($endpoint);
-        $request = Http::withToken($token);
+        $request = $this->request($token);
 
         try {
             return $request->delete($this->getFinalUrl($endpoint), $body)
@@ -312,6 +312,14 @@ class CelcreditBaseApi
         return $request->delete($this->getFinalUrl($endpoint), $body)
             ->throw()
             ->json();
+    }
+
+    /**
+     * PendingRequest já com o certificado cliente (mTLS), quando configurado.
+     */
+    protected function request(?string $token): PendingRequest
+    {
+        return Mtls::apply(Http::withToken($token));
     }
 
     public function getFinalUrl(string $endpoint): string
